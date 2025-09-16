@@ -1,291 +1,484 @@
+// Portfolio Website JavaScript
+
 document.addEventListener('DOMContentLoaded', function() {
-  const form = document.getElementById('contact-form');
-  if (form) {
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
-      alert('Thank you for reaching out! I will get back to you soon.');
-      form.reset();
+    // Mobile menu functionality
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileMenuIcon = mobileMenuBtn.querySelector('i');
+
+    mobileMenuBtn.addEventListener('click', function() {
+        mobileMenu.classList.toggle('hidden');
+        
+        if (mobileMenu.classList.contains('hidden')) {
+            mobileMenuIcon.className = 'fas fa-bars text-xl';
+        } else {
+            mobileMenuIcon.className = 'fas fa-times text-xl';
+        }
     });
-  }
+
+    // Navigation active state and smooth scrolling
+    const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
+    const sections = document.querySelectorAll('section[id]');
+
+    // Smooth scrolling for navigation links
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+            
+            // Check if it's an external page link (not a section anchor)
+            if (href.includes('.html') || href.startsWith('http')) {
+                // Allow normal navigation for external pages
+                return;
+            }
+            
+            // Handle section scrolling for anchor links
+            e.preventDefault();
+            const targetId = href.substring(1);
+            const targetSection = document.getElementById(targetId);
+            
+            if (targetSection) {
+                targetSection.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+
+            // Close mobile menu if open
+            if (!mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+                mobileMenuIcon.className = 'fas fa-bars text-xl';
+            }
+        });
+    });
+
+    // Update active navigation state on scroll
+    function updateActiveNav() {
+        const scrollPosition = window.scrollY + 100;
+
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.offsetHeight;
+            const sectionId = section.getAttribute('id');
+
+            if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                // Remove active class from all nav links
+                navLinks.forEach(link => {
+                    link.classList.remove('text-blue-600');
+                    link.classList.add('text-gray-600');
+                });
+
+                // Add active class to current section nav links
+                const activeLinks = document.querySelectorAll(`a[href="#${sectionId}"]`);
+                activeLinks.forEach(link => {
+                    link.classList.remove('text-gray-600');
+                    link.classList.add('text-blue-600');
+                });
+            }
+        });
+    }
+
+    // Scroll down button functionality
+    const scrollDownBtn = document.getElementById('scroll-down');
+    if (scrollDownBtn) {
+        scrollDownBtn.addEventListener('click', function() {
+            const skillsSection = document.getElementById('skills');
+            if (skillsSection) {
+                skillsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    }
+
+    // Back to top button functionality
+    const backToTopBtn = document.getElementById('back-to-top');
+    if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    // Contact form functionality
+    const contactForm = document.getElementById('contact-form');
+    const formSuccess = document.getElementById('form-success');
+
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(contactForm);
+            const name = formData.get('name');
+            const email = formData.get('email');
+            const subject = formData.get('subject');
+            const message = formData.get('message');
+
+            // Simple validation
+            if (!name || !email || !subject || !message) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending...';
+            submitBtn.disabled = true;
+
+            // Simulate form submission (replace with actual form handling)
+            setTimeout(() => {
+                // Hide form and show success message
+                contactForm.style.display = 'none';
+                formSuccess.classList.remove('hidden');
+
+                // Reset form after 3 seconds
+                setTimeout(() => {
+                    contactForm.style.display = 'block';
+                    formSuccess.classList.add('hidden');
+                    contactForm.reset();
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }, 3000);
+            }, 1500);
+        });
+    }
+
+    // Intersection Observer for animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, observerOptions);
+
+    // Observe skill cards for animation
+    const skillCards = document.querySelectorAll('.skill-card');
+    skillCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 100}ms`;
+        card.classList.add('fade-in-up');
+        observer.observe(card);
+    });
+
+    // Observe other elements for animation
+    const animatedElements = document.querySelectorAll('.group, .bg-white.rounded-2xl');
+    animatedElements.forEach(element => {
+        element.classList.add('fade-in-up');
+        observer.observe(element);
+    });
+
+    // Header background change on scroll
+    const header = document.getElementById('header');
+    function updateHeaderBackground() {
+        if (window.scrollY > 50) {
+            header.classList.add('bg-white/95');
+            header.classList.remove('bg-white/90');
+        } else {
+            header.classList.add('bg-white/90');
+            header.classList.remove('bg-white/95');
+        }
+    }
+
+    // Scroll event listeners
+    window.addEventListener('scroll', function() {
+        updateActiveNav();
+        updateHeaderBackground();
+    });
+
+    // Initialize on page load
+    updateActiveNav();
+    updateHeaderBackground();
+
+    // Hero role rotator (changes text every 3 seconds with fade)
+    const rotatorEl = document.getElementById('role-rotator');
+    if (rotatorEl) {
+        const roles = [
+            'Machine Learning Engineer',
+            'Data Scientist',
+            'Data Analytics & BI Specialist',
+            'AI Engineer & Insight Generator',
+            'Problem Solver & Critical Thinker',
+            'Java Developer',
+            'Python Developer',
+            'Software Developer'
+        ];
+
+        let currentIndex = 0;
+        const displayMs = 3000; // 3 seconds per role
+        const fadeMs = 500; // match duration-500 in HTML
+
+        function showNextRole() {
+            // fade out
+            rotatorEl.classList.add('opacity-0');
+            setTimeout(() => {
+                // update text
+                rotatorEl.textContent = roles[currentIndex];
+                // advance index
+                currentIndex = (currentIndex + 1) % roles.length;
+                // fade in
+                rotatorEl.classList.remove('opacity-0');
+            }, fadeMs);
+        }
+
+        // start with first provided text, then rotate
+        setInterval(showNextRole, displayMs);
+    }
+
+    // Typing animation for hero section (optional enhancement)
+    const heroTitle = document.querySelector('#about h1');
+    if (heroTitle) {
+        const text = heroTitle.textContent;
+        heroTitle.textContent = '';
+        let i = 0;
+        
+        function typeWriter() {
+            if (i < text.length) {
+                heroTitle.textContent += text.charAt(i);
+                i++;
+                setTimeout(typeWriter, 100);
+            }
+        }
+        
+        // Start typing animation after a delay
+        setTimeout(typeWriter, 500);
+    }
+
+    // Parallax effect for hero section (subtle)
+    window.addEventListener('scroll', function() {
+        const scrolled = window.pageYOffset;
+        const heroSection = document.getElementById('about');
+        if (heroSection) {
+            const rate = scrolled * -0.5;
+            heroSection.style.transform = `translateY(${rate}px)`;
+        }
+    });
+
+    // Add hover effects to social links
+    const socialLinks = document.querySelectorAll('.social-link');
+    socialLinks.forEach(link => {
+        link.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.1) rotate(5deg)';
+        });
+        
+        link.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1) rotate(0deg)';
+        });
+    });
+
+    // Smooth reveal animation for sections
+    const sectionObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    // Apply to all sections
+    sections.forEach(section => {
+        section.style.opacity = '0';
+        section.style.transform = 'translateY(30px)';
+        section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        sectionObserver.observe(section);
+    });
+
+    // Add loading animation to page
+    window.addEventListener('load', function() {
+        document.body.classList.add('loaded');
+    });
 });
 
-// Theme toggle logic
-const themeToggle = document.getElementById('theme-toggle');
-const root = document.documentElement;
-
-function setTheme(theme) {
-  if (theme === 'dark') {
-    root.style.setProperty('--primary-bg', 'var(--dark)');
-    root.style.setProperty('--primary-text', 'var(--light)');
-    document.body.classList.add('dark-theme');
-  } else {
-    root.style.setProperty('--primary-bg', '#f7f9fa');
-    root.style.setProperty('--primary-text', '#222');
-    document.body.classList.remove('dark-theme');
-  }
+// Utility functions
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
 }
 
-// Load theme from localStorage
-const savedTheme = localStorage.getItem('theme');
-if (savedTheme === 'dark') {
-  themeToggle.checked = true;
-  setTheme('dark');
-} else {
-  setTheme('light');
+// Download CV
+document.getElementById("downloadCV").addEventListener("click", function() {
+    // Create a temporary link
+    const link = document.createElement("a");
+    link.href = "Resume/Jayesh_Deshmukh_Resume.pdf"; // ✅ make sure this path is correct
+    link.download = "Jayesh_Deshmukh_Resume.pdf";    // ✅ this will force download
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+});
+
+// Performance optimization for scroll events
+const debouncedScroll = debounce(function() {
+    // Any expensive scroll operations can go here
+}, 10);
+
+window.addEventListener('scroll', debouncedScroll);
+
+// Add keyboard navigation support
+document.addEventListener('keydown', function(e) {
+    // ESC key closes mobile menu
+    if (e.key === 'Escape') {
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuIcon = document.querySelector('#mobile-menu-btn i');
+        
+        if (!mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+            mobileMenuIcon.className = 'fas fa-bars text-xl';
+        }
+    }
+});
+
+// Add touch support for mobile devices
+let touchStartY = 0;
+let touchEndY = 0;
+
+document.addEventListener('touchstart', function(e) {
+    touchStartY = e.changedTouches[0].screenY;
+});
+
+document.addEventListener('touchend', function(e) {
+    touchEndY = e.changedTouches[0].screenY;
+    handleSwipe();
+});
+
+function handleSwipe() {
+    const swipeThreshold = 50;
+    const diff = touchStartY - touchEndY;
+    
+    if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+            // Swipe up - could trigger some action
+        } else {
+            // Swipe down - could trigger some action
+        }
+    }
 }
 
-themeToggle.addEventListener('change', function() {
-  if (this.checked) {
-    setTheme('dark');
-    localStorage.setItem('theme', 'dark');
-  } else {
-    setTheme('light');
-    localStorage.setItem('theme', 'light');
-  }
-});
-
-// Animated role text
-const roles = [
-  'Problem Solver',
-  'Tech Enthusiast',
-  'Innovation Advocate',
-  'React.js Developer',
-  'Full Stack Engineer',
-  'Data Visualization Expert',
-  'Data Analyst',
-  'Machine Learning Engineer'
-];
-const roleText = document.getElementById('role-text');
-let roleIndex = 0;
-setInterval(() => {
-  roleIndex = (roleIndex + 1) % roles.length;
-  roleText.textContent = roles[roleIndex];
-}, 2000);
-
-// About section tab switching
-const aboutTabs = document.querySelectorAll('.about-tab');
-const aboutOverview = document.querySelector('.about-overview');
-const educationTimeline = document.querySelector('.education-timeline');
-// Placeholder for future content
-let aboutPassion = document.querySelector('.about-passion');
-let aboutFunFacts = document.querySelector('.about-funfacts');
-
-function showTab(tab) {
-  // Remove active from all tabs
-  aboutTabs.forEach(t => t.classList.remove('active'));
-  tab.classList.add('active');
-  // Hide all content
-  if (aboutOverview) aboutOverview.style.display = 'none';
-  if (educationTimeline) educationTimeline.style.display = 'none';
-  if (aboutPassion) aboutPassion.style.display = 'none';
-  if (aboutFunFacts) aboutFunFacts.style.display = 'none';
-  // Show selected
-  if (tab.id === 'tab-overview' && aboutOverview) aboutOverview.style.display = '';
-  if (tab.id === 'tab-education' && educationTimeline) educationTimeline.style.display = '';
-  if (tab.id === 'tab-passion' && aboutPassion) aboutPassion.style.display = '';
-  if (tab.id === 'tab-funfacts' && aboutFunFacts) aboutFunFacts.style.display = '';
-}
-
-aboutTabs.forEach(tab => {
-  tab.addEventListener('click', () => showTab(tab));
-});
-// Show overview by default
-showTab(document.getElementById('tab-overview'));
-
-// Project tabs logic (show one section at a time)
-document.addEventListener('DOMContentLoaded', function() {
-  const projectTabBtns = document.querySelectorAll('.project-tab-btn');
-  const projectTabSections = document.querySelectorAll('.project-section');
-
-  function showProjectTab(tab) {
-    projectTabBtns.forEach(btn => btn.classList.remove('active'));
-    document.querySelector(`.project-tab-btn[data-tab="${tab}"]`).classList.add('active');
-    projectTabSections.forEach(section => {
-      section.style.display = section.getAttribute('data-section') === tab ? '' : 'none';
-    });
-  }
-
-  projectTabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      showProjectTab(btn.getAttribute('data-tab'));
-    });
-  });
-  // Show Data Visualization tab by default
-  showProjectTab('dataviz');
-});
-
-// Smooth scroll for Experience navbar link
-const navbarLinks = document.querySelectorAll('nav ul li a');
-navbarLinks.forEach(link => {
-  link.addEventListener('click', function(e) {
-    const href = this.getAttribute('href');
-    if (href && href.startsWith('#')) {
-      const target = document.querySelector(href);
-      if (target) {
-        e.preventDefault();
-        const yOffset = -80; // Offset for fixed navbar
-        const y = target.getBoundingClientRect().top + window.pageYOffset + yOffset;
-        window.scrollTo({ top: y, behavior: 'smooth' });
+// Projects JS
+// Demo data
+const projectsData = {
+    'internships': [
+      {
+        id: 101,
+        title: 'Microsoft Azure Intern',
+        description: 'Worked on cloud deployment, resource optimization, and monitoring dashboards.',
+        technologies: ['Azure', 'DevOps', 'Cloud Services'],
+        liveLink: null,
+        images: []
+      },
+      {
+        id: 102,
+        title: 'Scientific Interstellar Intern',
+        description: 'Redesigned company website and optimized frontend for better user experience.',
+        technologies: ['HTML', 'CSS', 'JavaScript'],
+        liveLink: 'https://scientific-interstellar-demo.com',
+        images: []
+      },
+      {
+        id: 103,
+        title: 'D2B Innovations - Data Analyst Intern',
+        description: 'Analyzed sales data and automated reporting with Python & SQL.',
+        technologies: ['Python', 'SQL', 'Pandas'],
+        liveLink: null,
+        images: []
+      },
+      {
+        id: 104,
+        title: 'Kasnet Internship',
+        description: 'Contributed to backend APIs and integrated authentication modules.',
+        technologies: ['Node.js', 'Express', 'MongoDB'],
+        liveLink: null,
+        images: []
       }
-    }
+    ]
+  };
+  
+  // Add your old categories (machine-learning, full-stack, etc.) here too...
+  // projectsData['machine-learning'] = [...]
+  
+  let currentCategory = 'all';
+  
+  document.addEventListener('DOMContentLoaded', function() {
+    initializeNavigation();
+    renderProjects('all');
   });
-});
-
-// Image carousel for Pune City Analysis
-const insightImages = [
-  "Projects/Data Visualisation/Pune City Analysis/Screenshot 2025-07-03 162430.png",
-  "Projects/Data Visualisation/Pune City Analysis/Screenshot 2025-07-03 162449.png",
-  "Projects/Data Visualisation/Pune City Analysis/Screenshot 2025-07-03 162514.png",
-  "Projects/Data Visualisation/Pune City Analysis/Screenshot 2025-07-03 162521.png",
-  "Projects/Data Visualisation/Pune City Analysis/Screenshot 2025-07-03 162529.png"
-];
-document.addEventListener('DOMContentLoaded', function () {
-  const imgEl = document.getElementById('carousel-image');
-  if (!imgEl) return;
-  let current = 0;
-  setInterval(() => {
-    current = (current + 1) % insightImages.length;
-    imgEl.src = insightImages[current];
-  }, 2000);
-});
-
-// Image carousel for Make in India (Imports)
-const makeInIndiaImages = [
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161340.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161406.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161420.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161433.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161444.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161506.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161521.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161533.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161550.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161607.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161621.png",
-  "Projects/Data Visualisation/Make in India (imports)/Screenshot 2025-07-04 161637.png"
-];
-document.addEventListener('DOMContentLoaded', function () {
-  const imgEl = document.getElementById('carousel-image-makeinindia');
-  if (!imgEl) return;
-  let current = 0;
-  setInterval(() => {
-    current = (current + 1) % makeInIndiaImages.length;
-    imgEl.src = makeInIndiaImages[current];
-  }, 2000);
-});
-
-// Hamburger menu toggle for mobile navbar
-const hamburger = document.getElementById('mobile-menu-toggle');
-const navLinks = document.querySelector('ul.nav-links');
-const overlay = document.getElementById('mobile-menu-overlay');
-
-function closeMobileMenu() {
-  navLinks.classList.remove('open');
-  hamburger.classList.remove('active');
-  overlay.classList.remove('open');
-  hamburger.setAttribute('aria-expanded', 'false');
-}
-
-if (hamburger && navLinks && overlay) {
-  hamburger.addEventListener('click', function () {
-    const isOpen = navLinks.classList.toggle('open');
-    hamburger.classList.toggle('active');
-    overlay.classList.toggle('open', isOpen);
-    hamburger.setAttribute('aria-expanded', isOpen);
-  });
-  overlay.addEventListener('click', closeMobileMenu);
-}
-
-// Project card carousel logic (supports multiple carousels, auto-slide, and user interaction)
-function initProjectCardCarousels() {
-  const carousels = document.querySelectorAll('.pro-card-carousel');
-  carousels.forEach((carousel, carouselIdx) => {
-    const images = carousel.querySelectorAll('.carousel-img');
-    const leftArrow = carousel.querySelector('.carousel-arrow.left');
-    const rightArrow = carousel.querySelector('.carousel-arrow.right');
-    const indicators = carousel.parentElement.querySelectorAll('.carousel-indicators .carousel-dot');
-    let current = 0;
-    let timer;
-
-    function showImage(idx) {
-      images.forEach((img, i) => img.classList.toggle('active', i === idx));
-      indicators.forEach((dot, i) => dot.classList.toggle('active', i === idx));
-      current = idx;
-    }
-    function nextImage() {
-      showImage((current + 1) % images.length);
-    }
-    function prevImage() {
-      showImage((current - 1 + images.length) % images.length);
-    }
-    function startAutoSlide() {
-      clearInterval(timer);
-      timer = setInterval(nextImage, 2500);
-    }
-    // Arrow events
-    leftArrow.addEventListener('click', () => { prevImage(); startAutoSlide(); });
-    rightArrow.addEventListener('click', () => { nextImage(); startAutoSlide(); });
-    // Dot events
-    indicators.forEach((dot, i) => {
-      dot.addEventListener('click', () => { showImage(i); startAutoSlide(); });
+  
+  // Navigation
+  function initializeNavigation() {
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+      item.addEventListener('click', function() {
+        const category = this.dataset.category;
+        if (category === currentCategory) return;
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        this.classList.add('active');
+        currentCategory = category;
+        renderProjects(category);
+      });
     });
-    // Start auto-slide
-    startAutoSlide();
-  });
-}
-document.addEventListener('DOMContentLoaded', initProjectCardCarousels);
-
-// === Custom Mobile Menu Logic ===
-function handleCustomMobileMenuDisplay() {
-  const trigger = document.getElementById('customMobileMenuTrigger');
-  const menu = document.getElementById('customMobileMenu');
-  const overlay = document.getElementById('customMobileMenuOverlay');
-  const nav = document.querySelector('nav');
-  const hamburger = document.getElementById('mobile-menu-toggle');
-  const navLinks = document.querySelector('ul.nav-links');
-
-  function isMobile() {
-    return window.innerWidth <= 700;
   }
-
-  function showCustomMenu() {
-    menu.classList.add('open');
-    overlay.classList.add('open');
-    menu.style.display = 'flex';
-    overlay.style.display = 'block';
-    // Hide default hamburger/nav-links
-    if (hamburger) hamburger.style.display = 'none';
-    if (navLinks) navLinks.style.display = 'none';
-  }
-  function hideCustomMenu() {
-    menu.classList.remove('open');
-    overlay.classList.remove('open');
-    setTimeout(() => {
-      menu.style.display = 'none';
-      overlay.style.display = 'none';
-    }, 400);
-    if (hamburger) hamburger.style.display = '';
-    if (navLinks) navLinks.style.display = '';
-  }
-  function updateVisibility() {
-    if (isMobile()) {
-      trigger.style.display = 'flex';
-      hideCustomMenu();
+  
+  // Render projects
+  function renderProjects(category) {
+    const grid = document.getElementById('projectsGrid');
+    grid.innerHTML = '';
+  
+    let projectsToShow = [];
+    if (category === 'all') {
+      Object.values(projectsData).forEach(arr => projectsToShow = projectsToShow.concat(arr));
     } else {
-      trigger.style.display = 'none';
-      hideCustomMenu();
+      projectsToShow = projectsData[category] || [];
     }
-  }
-  if (trigger && menu && overlay) {
-    trigger.addEventListener('click', showCustomMenu);
-    overlay.addEventListener('click', hideCustomMenu);
-    // Close menu on nav link click
-    menu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', hideCustomMenu);
+  
+    if (projectsToShow.length === 0) {
+      grid.innerHTML = `<div class="no-projects"><h3>No Projects Found</h3></div>`;
+      return;
+    }
+  
+    projectsToShow.forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = 'project-card';
+      if (category === 'internships') card.classList.add('internships');
+  
+      card.innerHTML = `
+        <div class="project-content">
+          <h3 class="project-title">${p.title}</h3>
+          <p class="project-description">${p.description}</p>
+          <div class="project-technologies">
+            ${p.technologies.map(t => `<span class="tech-tag">${t}</span>`).join('')}
+          </div>
+          ${p.liveLink 
+            ? `<a href="${p.liveLink}" target="_blank" class="project-link">View Live →</a>`
+            : `<span class="project-link" style="background:#94a3b8;cursor:not-allowed;">Coming Soon</span>`}
+        </div>
+      `;
+      grid.appendChild(card);
     });
-    window.addEventListener('resize', updateVisibility);
-    updateVisibility();
   }
-}
+  
+// --------------------------------------------------------
+// projects js
+// Project data
+// Scroll down button
+document.getElementById("scroll-down").addEventListener("click", () => {
+  document.getElementById("projects").scrollIntoView({ behavior: "smooth" });
+});
 
-document.addEventListener('DOMContentLoaded', handleCustomMobileMenuDisplay); 
+// Nav active toggle
+const navItems = document.querySelectorAll(".nav-item");
+
+navItems.forEach(item => {
+  item.addEventListener("click", () => {
+    navItems.forEach(btn => btn.classList.remove("active"));
+    item.classList.add("active");
+  });
+});
